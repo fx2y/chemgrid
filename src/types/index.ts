@@ -13,11 +13,21 @@ declare const GridCoordinateBrand: unique symbol
 export type EntityID = number & { readonly [EntityIdBrand]: true }
 export type GridCoordinate = number & { readonly [GridCoordinateBrand]: true }
 
-// Type guards and constructors for branded types
-const createEntityID = (id: number): EntityID => id as EntityID
-const createGridCoordinate = (coord: number): GridCoordinate =>
-  coord as GridCoordinate
+// Enhanced utilities from utils module
+// Import the enhanced implementations with comprehensive validation
+import {
+  createEntityID,
+  createGridCoordinate,
+  createCoordinatePair,
+  createAction,
+  isAtom,
+  isMolecule,
+  isValidAtom,
+  isValidMolecule,
+  ActionMetadata,
+} from './utils.js'
 
+// Legacy compatibility - basic validation functions
 const isValidEntityID = (id: unknown): id is EntityID =>
   typeof id === 'number' && id > 0 && Number.isInteger(id)
 
@@ -124,10 +134,7 @@ export interface Bond {
 
 export type GameEntity = Atom | Molecule
 
-// Type guards for discriminated unions
-const isAtom = (entity: GameEntity): entity is Atom => entity.type === 'ATOM'
-const isMolecule = (entity: GameEntity): entity is Molecule =>
-  entity.type === 'MOLECULE'
+// Type guards are already imported above
 
 // =============================================================================
 // ACTION SYSTEM - ENHANCED WITH PAYLOAD TYPES
@@ -136,48 +143,38 @@ const isMolecule = (entity: GameEntity): entity is Molecule =>
 const DIRECTIONS = ['UP', 'DOWN', 'LEFT', 'RIGHT'] as const
 export type Direction = (typeof DIRECTIONS)[number]
 
+// ActionMetadata is imported from utils module above
+
 export type Action =
   | {
       readonly type: 'MOVE'
       readonly direction: Direction
       readonly timestamp: number
+      readonly metadata?: ActionMetadata
     }
-  | { readonly type: 'UNDO'; readonly timestamp: number }
-  | { readonly type: 'RESTART'; readonly timestamp: number }
+  | {
+      readonly type: 'UNDO'
+      readonly timestamp: number
+      readonly metadata?: ActionMetadata
+    }
+  | {
+      readonly type: 'RESTART'
+      readonly timestamp: number
+      readonly metadata?: ActionMetadata
+    }
   | {
       readonly type: 'SELECT_ENTITY'
       readonly entityId: EntityID
       readonly timestamp: number
+      readonly metadata?: ActionMetadata
     }
-  | { readonly type: 'DESELECT'; readonly timestamp: number }
+  | {
+      readonly type: 'DESELECT'
+      readonly timestamp: number
+      readonly metadata?: ActionMetadata
+    }
 
-// Action creators with automatic timestamp
-const createAction = {
-  move: (direction: Direction): Extract<Action, { type: 'MOVE' }> => ({
-    type: 'MOVE',
-    direction,
-    timestamp: Date.now(),
-  }),
-  undo: (): Extract<Action, { type: 'UNDO' }> => ({
-    type: 'UNDO',
-    timestamp: Date.now(),
-  }),
-  restart: (): Extract<Action, { type: 'RESTART' }> => ({
-    type: 'RESTART',
-    timestamp: Date.now(),
-  }),
-  selectEntity: (
-    entityId: EntityID
-  ): Extract<Action, { type: 'SELECT_ENTITY' }> => ({
-    type: 'SELECT_ENTITY',
-    entityId,
-    timestamp: Date.now(),
-  }),
-  deselect: (): Extract<Action, { type: 'DESELECT' }> => ({
-    type: 'DESELECT',
-    timestamp: Date.now(),
-  }),
-} as const
+// Action creators are already imported above
 
 // =============================================================================
 // GRID SYSTEM
@@ -397,17 +394,21 @@ export {
   DIRECTIONS,
   GAME_STATUSES,
   CELL_VALUES,
-  // Constructors
+  // Enhanced constructors from utils
   createEntityID,
   createGridCoordinate,
+  createCoordinatePair,
   createValence,
   createAction,
-  // Type guards
+  // Enhanced type guards from utils
+  isAtom,
+  isMolecule,
+  isValidAtom,
+  isValidMolecule,
+  // Legacy type guards (for compatibility)
   isValidEntityID,
   isValidGridCoordinate,
   isValidValence,
-  isAtom,
-  isMolecule,
   isCellEmpty,
   isCellWall,
   isCellEntity,

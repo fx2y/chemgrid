@@ -1,0 +1,21 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Regression Prevention > should maintain consistent action structure 1`] = `
+{
+  "direction": "UP",
+  "metadata": {
+    "source": "USER",
+  },
+  "type": "MOVE",
+}
+`;
+
+exports[`Regression Prevention > should maintain consistent error structure 1`] = `
+{
+  "context": {
+    "typeName": "EntityID",
+  },
+  "message": "Failed to create EntityID: EntityID must be positive (got NUMBER)",
+  "name": "TypeConstructionError",
+}
+`;
